@@ -1,12 +1,63 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STELLANOVA</title>
+  <style>
+    :root {
+      --bg: #0d1117; --surface: #161b22; --border: #30363d;
+      --accent: #58a6ff; --green: #3fb950; --text: #c9d1d9; --muted: #8b949e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      background: var(--bg); color: var(--text); line-height: 1.7; padding: 2rem 1rem; }
+    .container { max-width: 700px; margin: 0 auto; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 2rem; }
+    h1 { font-size: 1.75rem; color: #fff; }
+    p { color: var(--muted); margin-top: .5rem; }
+    h2 { font-size: 1rem; color: var(--muted); text-transform: uppercase;
+         letter-spacing: .08em; margin: 2rem 0 1rem; }
+    .post {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1.25rem 1.5rem; margin-bottom: 1rem;
+      text-decoration: none; display: block; transition: border-color .15s;
+    }
+    .post:hover { border-color: var(--accent); }
+    .post .title { color: var(--accent); font-size: 1rem; font-weight: 600; }
+    .post .desc { color: var(--text); font-size: .875rem; margin-top: .3rem; }
+    .post .meta { color: var(--muted); font-size: .75rem; margin-top: .5rem; }
+    .tag {
+      display: inline-block; font-size: .65rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .06em;
+      padding: .1rem .5rem; border-radius: 2rem;
+      background: rgba(63,185,80,.15); color: var(--green);
+      border: 1px solid rgba(63,185,80,.3); margin-right: .4rem;
+    }
+    footer { border-top: 1px solid var(--border); margin-top: 3rem;
+             padding-top: 1.25rem; color: var(--muted); font-size: .8rem; text-align: center; }
+  </style>
+</head>
 <body>
-<h1>Hello World</h1>
-<p>I'm hosted with GitHub Pages. Coming soon...</p>
-<h2>Just testing for now...thinking to move from Wordpress to GitHub Pages...
-  
-  Try this out:
-  www.mainframe2.com/live
-  Paint in a browser!
-</h2>
+<div class="container">
+  <header>
+    <h1>STELLANOVA</h1>
+    <p>Notes on embedded systems, VoIP, and tinkering. Moving here from WordPress.</p>
+  </header>
+
+  <h2>Posts</h2>
+
+  <a class="post" href="sip-cardputer.html">
+    <div class="post meta"><span class="tag">Research</span> May 2026</div>
+    <div class="post title">SIP Client on M5Stack Cardputer ADV</div>
+    <div class="post desc">
+      Exploring VoIP possibilities on a pocket ESP32-S3 device &mdash; hardware capabilities,
+      SIP library options, G.711 audio pipeline, memory budget, and a step-by-step path to a
+      working softphone.
+    </div>
+  </a>
+
+  <footer>stellanova.github.io &mdash; also try <a href="http://www.mainframe2.com/live" style="color:#58a6ff">mainframe2.com/live</a></footer>
+</div>
+</body>
 </html>

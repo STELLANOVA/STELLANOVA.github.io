@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIP Client on M5Stack Cardputer ADV &mdash; Possibilities</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --yellow: #d29922;
+      --red: #f85149;
+      --text: #c9d1d9;
+      --muted: #8b949e;
+      --code-bg: #1f2937;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 860px; margin: 0 auto; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 2rem; }
+    header .tag {
+      font-size: .75rem; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--green);
+      border: 1px solid var(--green); border-radius: 2rem;
+      padding: .2rem .75rem; display: inline-block; margin-bottom: .75rem;
+    }
+    h1 { font-size: 2rem; color: #fff; line-height: 1.3; margin-bottom: .5rem; }
+    .meta { color: var(--muted); font-size: .875rem; }
+    h2 {
+      font-size: 1.25rem; color: var(--accent);
+      border-left: 3px solid var(--accent);
+      padding-left: .75rem; margin: 2.5rem 0 1rem;
+    }
+    h3 { font-size: 1rem; color: #fff; margin: 1.5rem 0 .5rem; }
+    p { margin-bottom: 1rem; color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    ul, ol { padding-left: 1.5rem; margin-bottom: 1rem; }
+    li { margin-bottom: .35rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .card h3 { margin-top: 0; color: var(--accent); }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .spec-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .75rem 1rem;
+    }
+    .spec-item .label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .spec-item .value { font-size: 1rem; color: #fff; font-weight: 600; margin-top: .15rem; }
+
+    .badge {
+      display: inline-block;
+      font-size: .7rem; font-weight: 700; letter-spacing: .04em;
+      text-transform: uppercase; padding: .15rem .5rem;
+      border-radius: 3px; margin-right: .4rem;
+    }
+    .badge-green  { background: rgba(63,185,80,.15);  color: var(--green); }
+    .badge-yellow { background: rgba(210,153,34,.15); color: var(--yellow); }
+    .badge-red    { background: rgba(248,81,73,.15);  color: var(--red); }
+    .badge-blue   { background: rgba(88,166,255,.15); color: var(--accent); }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.25rem;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem;
+      font-size: .825rem;
+      line-height: 1.6;
+    }
+    code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+    p code, li code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: .1rem .35rem;
+      font-size: .875em;
+    }
+
+    .approach-table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: .875rem; }
+    .approach-table th {
+      background: var(--surface); color: var(--muted);
+      text-align: left; padding: .6rem .85rem;
+      font-weight: 600; letter-spacing: .04em; font-size: .75rem; text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    .approach-table td { padding: .6rem .85rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .approach-table tr:last-child td { border-bottom: none; }
+    .approach-table tr:hover td { background: rgba(88,166,255,.04); }
+
+    .warning {
+      background: rgba(210,153,34,.08);
+      border: 1px solid rgba(210,153,34,.3);
+      border-radius: 6px;
+      padding: .85rem 1.1rem;
+      margin: 1rem 0;
+      font-size: .9rem;
+    }
+    .tip {
+      background: rgba(63,185,80,.08);
+      border: 1px solid rgba(63,185,80,.3);
+      border-radius: 6px;
+      padding: .85rem 1.1rem;
+      margin: 1rem 0;
+      font-size: .9rem;
+    }
+    .arch-diagram {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.25rem;
+      font-family: monospace;
+      font-size: .8rem;
+      line-height: 1.8;
+      white-space: pre;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem;
+      color: #adbac7;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 3rem; padding-top: 1.5rem;
+      text-align: center; color: var(--muted);
+      font-size: .8rem;
+    }
+    nav { margin-bottom: 1.5rem; }
+    nav a { color: var(--muted); font-size: .875rem; }
+    nav a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <nav><a href="index.html">&larr; Back to home</a></nav>
+
+  <header>
+    <div class="tag">Research</div>
+    <h1>SIP Client on M5Stack Cardputer ADV</h1>
+    <p class="meta">Exploring VoIP possibilities on a pocket ESP32-S3 device &mdash; May 2026</p>
+  </header>
+
+  <!-- ─── OVERVIEW ─────────────────────────────────────────────────── -->
+  <h2>Overview</h2>
+  <p>
+    The <strong>M5Stack Cardputer ADV</strong> is a credit-card-sized ESP32-S3 computer
+    with a physical keyboard, colour display, speaker, and microphone &mdash; everything
+    you need for a basic VoIP handset. This page maps out the realistic paths toward
+    running a SIP softphone on it, what libraries exist, the constraints to navigate,
+    and a minimal architecture that can actually fit in 8 MB of flash.
+  </p>
+
+  <!-- ─── HARDWARE ─────────────────────────────────────────────────── -->
+  <h2>Hardware Capabilities</h2>
+
+  <div class="spec-grid">
+    <div class="spec-item">
+      <div class="label">SoC</div>
+      <div class="value">ESP32-S3</div>
+    </div>
+    <div class="spec-item">
+      <div class="label">CPU</div>
+      <div class="value">Dual-core Xtensa LX7 @ 240 MHz</div>
+    </div>
+    <div class="spec-item">
+      <div class="label">RAM</div>
+      <div class="value">512 KB SRAM + 8 MB PSRAM</div>
+    </div>
+    <div class="spec-item">
+      <div class="label">Flash</div>
+      <div class="value">8 MB</div>
+    </div>
+    <div class="spec-item">
+      <div class="label">Display</div>
+      <div class="value">1.14" IPS, 240&times;135</div>
+    </div>
+    <div class="spec-item">
+      <div class="label">Audio</div>
+      <div class="value">PDM mic + I2S speaker</div>
+    </div>
+    <div class="spec-item">
+      <div class="label">Connectivity</div>
+      <div class="value">Wi-Fi 802.11 b/g/n</div>
+    </div>
+    <div class="spec-item">
+      <div class="label">Keyboard</div>
+      <div class="value">QWERTY (56-key)</div>
+    </div>
+  </div>
+
+  <p>
+    The combination of Wi-Fi, a microphone, a speaker and a keyboard means the hardware
+    <em>already</em> covers every physical layer needed for a SIP client.
+    The bottleneck is software: full SIP stacks such as PJSIP are designed for Linux/Windows
+    and bring megabytes of dependencies. The challenge is fitting a functional SIP+RTP
+    pipeline into the available RAM without sacrificing call quality.
+  </p>
+
+  <!-- ─── SIP PRIMER ────────────────────────────────────────────────── -->
+  <h2>What a SIP Client Actually Needs</h2>
+  <p>A working SIP client at minimum requires:</p>
+  <ul>
+    <li><strong>SIP signalling</strong> &mdash; REGISTER, INVITE, BYE, ACK over UDP/TCP (typically port 5060)</li>
+    <li><strong>SDP negotiation</strong> &mdash; agreeing on codec, IP, and RTP port with the remote party</li>
+    <li><strong>RTP/RTCP</strong> &mdash; real-time audio transport (port negotiated via SDP)</li>
+    <li><strong>Audio codec</strong> &mdash; G.711 &mu;-law/A-law (PCMU/PCMA) is 64 kbps but trivial to encode; G.722 or Opus add quality at lower bitrates</li>
+    <li><strong>Audio I/O pipeline</strong> &mdash; capture from PDM mic &rarr; encode &rarr; packetize &rarr; transmit; receive &rarr; decode &rarr; play</li>
+  </ul>
+
+  <div class="arch-diagram">
+  ┌─────────────────────────────────────────────────────────────────┐
+  │                    Cardputer ADV                                 │
+  │                                                                  │
+  │  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌────────────┐  │
+  │  │PDM Micro-│   │  I2S /   │   │  G.711   │   │  RTP/UDP   │  │
+  │  │  phone   │──▶│  DMA buf │──▶│  Encoder │──▶│  Tx Task   │──┼──▶ Wi-Fi
+  │  └──────────┘   └──────────┘   └──────────┘   └────────────┘  │
+  │                                                                  │
+  │  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌────────────┐  │
+  │  │  Speaker │   │  I2S /   │   │  G.711   │   │  RTP/UDP   │  │
+  │  │(DAC/I2S) │◀──│  DMA buf │◀──│  Decoder │◀──│  Rx Task   │◀─┼── Wi-Fi
+  │  └──────────┘   └──────────┘   └──────────┘   └────────────┘  │
+  │                                                                  │
+  │  ┌──────────────────────────────────────────────────────────┐   │
+  │  │  SIP Stack (signalling only) — FreeRTOS task            │   │
+  │  │  REGISTER → INVITE → SDP exchange → BYE                 │   │
+  │  └──────────────────────────────────────────────────────────┘   │
+  │                                                                  │
+  │  ┌──────────────────┐    ┌───────────────────────────────────┐  │
+  │  │  QWERTY keyboard │    │  LCD: status / dial / call screen │  │
+  │  └──────────────────┘    └───────────────────────────────────┘  │
+  └─────────────────────────────────────────────────────────────────┘
+  </div>
+
+  <!-- ─── APPROACHES ────────────────────────────────────────────────── -->
+  <h2>Implementation Approaches</h2>
+
+  <table class="approach-table">
+    <thead>
+      <tr>
+        <th>Approach</th>
+        <th>Effort</th>
+        <th>Feasibility</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Custom lightweight SIP over Arduino/ESP-IDF</strong></td>
+        <td><span class="badge badge-red">High</span></td>
+        <td><span class="badge badge-green">High</span></td>
+        <td>Full control; hand-written SIP parser + UDP sockets + G.711; fits comfortably in RAM</td>
+      </tr>
+      <tr>
+        <td><strong>ESP-SIP (community Arduino lib)</strong></td>
+        <td><span class="badge badge-green">Low</span></td>
+        <td><span class="badge badge-yellow">Medium</span></td>
+        <td>Covers REGISTER/INVITE basics; limited codec support; needs audio plumbing</td>
+      </tr>
+      <tr>
+        <td><strong>PJSIP (ported / stripped)</strong></td>
+        <td><span class="badge badge-red">Very High</span></td>
+        <td><span class="badge badge-yellow">Medium</span></td>
+        <td>Requires excluding large modules; reported working on ESP32 by the community with ~300 KB RAM for minimal build</td>
+      </tr>
+      <tr>
+        <td><strong>baresip (modular, C99)</strong></td>
+        <td><span class="badge badge-yellow">Medium</span></td>
+        <td><span class="badge badge-yellow">Medium</span></td>
+        <td>Designed to be portable; modules for G.711/G.722; needs <code>re</code> (libre) and <code>rem</code> libs ported to ESP-IDF</td>
+      </tr>
+      <tr>
+        <td><strong>MicroPython + tiny-sip</strong></td>
+        <td><span class="badge badge-green">Low</span></td>
+        <td><span class="badge badge-red">Low</span></td>
+        <td>Interpreter overhead leaves very little RAM for audio buffers; audio latency is problematic</td>
+      </tr>
+      <tr>
+        <td><strong>Twilio/Voximplant WebRTC bridge</strong></td>
+        <td><span class="badge badge-yellow">Medium</span></td>
+        <td><span class="badge badge-green">High</span></td>
+        <td>Off-load signalling to a cloud service; device only does RTP; simplest path for reliable calls</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ─── RECOMMENDED PATH ─────────────────────────────────────────── -->
+  <h2>Recommended Starting Path</h2>
+
+  <div class="tip">
+    <strong>Best first step:</strong> Write a minimal SIP stack in ESP-IDF (C) that handles
+    only REGISTER and a single INVITE/BYE flow, paired with G.711 audio via the I2S DMA
+    peripheral. This keeps the binary under 1 MB and leaves &gt;4 MB PSRAM free for audio
+    ring buffers.
+  </div>
+
+  <div class="card">
+    <h3>Stage 1 &mdash; SIP Signalling Skeleton</h3>
+    <p>
+      Implement a UDP socket that sends <code>REGISTER</code> to a test SIP server
+      (e.g. <a href="https://www.sip2sip.info/" target="_blank">sip2sip.info</a> or a local
+      Asterisk/FreeSWITCH instance). Parse the <code>401 Unauthorized</code> / <code>200 OK</code>
+      responses. No audio yet &mdash; just confirm you can register and see your device online.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>Stage 2 &mdash; Inbound INVITE + SDP</h3>
+    <p>
+      Accept an incoming INVITE, parse the SDP offer, respond with a matching SDP answer
+      (PCMU, 8000 Hz, one channel), and send <code>200 OK</code>. At this point a soft phone
+      on your PC can "call" the Cardputer even though no audio flows yet.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>Stage 3 &mdash; G.711 Audio Pipeline</h3>
+    <p>
+      Wire the PDM microphone through a decimation filter (PDM&rarr;PCM 8 kHz), apply
+      &mu;-law encoding, and send 20 ms RTP frames. Simultaneously receive RTP frames,
+      decode &mu;-law, and play through I2S. Use two FreeRTOS tasks pinned to separate
+      cores &mdash; one for Tx, one for Rx &mdash; to avoid jitter.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>Stage 4 &mdash; UI on the LCD</h3>
+    <p>
+      Use M5Stack's LVGL-based display library or raw SPI to draw a simple dialler/status
+      screen. The physical keyboard maps naturally: digits 0&ndash;9, *, # for DTMF tones;
+      Enter to dial; Backspace to hang up.
+    </p>
+  </div>
+
+  <!-- ─── CODE SKETCH ────────────────────────────────────────────────── -->
+  <h2>Code Sketch &mdash; Minimal SIP REGISTER (ESP-IDF)</h2>
+
+  <pre><code>// sip_client.c  —  bare minimum REGISTER flow on ESP-IDF
+#include &lt;string.h&gt;
+#include &lt;stdio.h&gt;
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "lwip/sockets.h"
+#include "lwip/netdb.h"
+
+#define SIP_SERVER  "sip.example.com"
+#define SIP_PORT    5060
+#define SIP_USER    "1001"
+#define SIP_DOMAIN  "sip.example.com"
+#define LOCAL_IP    "192.168.1.50"   // read from netif at runtime
+#define LOCAL_PORT  5060
+
+static void send_register(int sock, struct sockaddr_in *dest)
+{
+    static int cseq = 1;
+    char buf[1024];
+    int len = snprintf(buf, sizeof(buf),
+        "REGISTER sip:%s SIP/2.0\r\n"
+        "Via: SIP/2.0/UDP %s:%d;branch=z9hG4bK%08x;rport\r\n"
+        "From: &lt;sip:%s@%s&gt;;tag=%08x\r\n"
+        "To: &lt;sip:%s@%s&gt;\r\n"
+        "Call-ID: %08x@%s\r\n"
+        "CSeq: %d REGISTER\r\n"
+        "Contact: &lt;sip:%s@%s:%d&gt;\r\n"
+        "Max-Forwards: 70\r\n"
+        "Expires: 300\r\n"
+        "Content-Length: 0\r\n\r\n",
+        SIP_DOMAIN,
+        LOCAL_IP, LOCAL_PORT, esp_random(),
+        SIP_USER, SIP_DOMAIN, esp_random(),
+        SIP_USER, SIP_DOMAIN,
+        esp_random(), LOCAL_IP,
+        cseq++,
+        SIP_USER, LOCAL_IP, LOCAL_PORT
+    );
+    sendto(sock, buf, len, 0, (struct sockaddr *)dest, sizeof(*dest));
+}
+
+void sip_task(void *arg)
+{
+    int sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+
+    struct sockaddr_in local = {
+        .sin_family = AF_INET,
+        .sin_port   = htons(LOCAL_PORT),
+        .sin_addr.s_addr = INADDR_ANY,
+    };
+    bind(sock, (struct sockaddr *)&local, sizeof(local));
+
+    struct addrinfo *res;
+    char port_str[8];
+    snprintf(port_str, sizeof(port_str), "%d", SIP_PORT);
+    getaddrinfo(SIP_SERVER, port_str, NULL, &res);
+    struct sockaddr_in dest;
+    memcpy(&dest, res->ai_addr, sizeof(dest));
+    freeaddrinfo(res);
+
+    send_register(sock, &dest);
+
+    char rx[2048];
+    while (1) {
+        socklen_t slen = sizeof(dest);
+        int n = recvfrom(sock, rx, sizeof(rx)-1, 0,
+                         (struct sockaddr *)&dest, &slen);
+        if (n &gt; 0) {
+            rx[n] = '\0';
+            if (strstr(rx, "200 OK"))
+                printf("[SIP] Registered OK\n");
+            else if (strstr(rx, "401 Unauthorized"))
+                printf("[SIP] Auth required — implement MD5 digest here\n");
+            // Re-register every 270 s
+        }
+        vTaskDelay(pdMS_TO_TICKS(5000));
+        send_register(sock, &dest);
+    }
+}</code></pre>
+
+  <div class="warning">
+    <strong>Note:</strong> The sketch above omits MD5 digest authentication (RFC 3261 &sect;22).
+    Real SIP servers require a <code>WWW-Authenticate</code> challenge/response cycle.
+    See RFC 3261 for the full nonce/response computation using
+    <code>HA1 = MD5(user:realm:password)</code>.
+  </div>
+
+  <!-- ─── AUDIO ──────────────────────────────────────────────────────── -->
+  <h2>Audio Pipeline Details</h2>
+
+  <h3>PDM &rarr; PCM Decimation</h3>
+  <p>
+    The Cardputer ADV uses a PDM microphone. The ESP32-S3's <code>I2S</code> peripheral
+    can read PDM directly. ESP-IDF's <code>i2s_driver</code> (v5.x) handles decimation
+    internally when configured in PDM RX mode, delivering 16-bit PCM samples at your
+    chosen sample rate. Set it to <strong>8000 Hz</strong> for G.711 compatibility.
+  </p>
+
+  <h3>G.711 &mu;-law Codec</h3>
+  <p>
+    G.711 is the simplest codec to implement: a lookup-table compander.
+    A complete encoder/decoder is ~80 lines of C with no floating point, making it
+    ideal for a microcontroller. RTP frames carry 160 samples (20 ms at 8 kHz),
+    each encoded to 1 byte &rarr; <strong>160-byte RTP payload</strong> sent 50 times per second.
+    Total bitrate including headers: ~70 kbps &mdash; well within Wi-Fi capacity.
+  </p>
+
+  <h3>Jitter Buffer</h3>
+  <p>
+    Network jitter will cause frames to arrive out of order or with variable delay.
+    A simple ring buffer of 3&ndash;5 frames (60&ndash;100 ms) on the receive side
+    smooths playback without adding noticeable latency. Allocate it in PSRAM.
+  </p>
+
+  <!-- ─── CODECS TABLE ────────────────────────────────────────────────── -->
+  <h2>Codec Comparison</h2>
+
+  <table class="approach-table">
+    <thead>
+      <tr><th>Codec</th><th>Bitrate</th><th>Quality</th><th>CPU on ESP32-S3</th><th>Feasibility</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>G.711 PCMU/PCMA</td>
+        <td>64 kbps</td>
+        <td>Good (PSTN)</td>
+        <td>&lt;1% — table lookup</td>
+        <td><span class="badge badge-green">Easy</span></td>
+      </tr>
+      <tr>
+        <td>G.722</td>
+        <td>64 kbps</td>
+        <td>HD voice (7 kHz)</td>
+        <td>~5% — sub-band ADPCM</td>
+        <td><span class="badge badge-green">Easy</span></td>
+      </tr>
+      <tr>
+        <td>iLBC</td>
+        <td>15.2 / 13.3 kbps</td>
+        <td>Moderate</td>
+        <td>~15%</td>
+        <td><span class="badge badge-yellow">Medium</span></td>
+      </tr>
+      <tr>
+        <td>Opus (narrowband)</td>
+        <td>8&ndash;24 kbps</td>
+        <td>Excellent</td>
+        <td>~35% per core — feasible on dual-core S3</td>
+        <td><span class="badge badge-yellow">Medium</span></td>
+      </tr>
+      <tr>
+        <td>Opus (wideband)</td>
+        <td>16&ndash;32 kbps</td>
+        <td>Excellent</td>
+        <td>~60% — tight but possible</td>
+        <td><span class="badge badge-red">Hard</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ─── EXISTING PROJECTS ─────────────────────────────────────────── -->
+  <h2>Existing Community Projects to Build On</h2>
+
+  <div class="card">
+    <h3>ESP32-SIP (Arduino)</h3>
+    <p>
+      A community Arduino library that handles basic SIP REGISTER and INVITE signalling
+      over UDP. It does not include audio; you add your own I2S pipeline on top.
+      Good starting point for the signalling layer only.
+    </p>
+    <p><code>GitHub: georgik/esp32-sip</code> &mdash; MIT licence</p>
+  </div>
+
+  <div class="card">
+    <h3>M5Stack VoIP Demo (older M5Core2)</h3>
+    <p>
+      Community demos exist for M5Core2 using a simple SIP REGISTER + G.711 pipeline.
+      The Cardputer ADV uses the same SoC family so these ports are straightforward
+      with audio peripheral adjustments for PDM mic vs. line-in.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>baresip on ESP32</h3>
+    <p>
+      Several embedded Linux projects have ported <code>baresip</code> (a modular SIP
+      user agent in C99). Porting to ESP-IDF requires reimplementing the <code>libre</code>
+      event loop against FreeRTOS and lwIP. The effort is significant but the result is
+      a fully RFC-compliant, multi-codec SIP client.
+    </p>
+  </div>
+
+  <!-- ─── CHALLENGES ─────────────────────────────────────────────────── -->
+  <h2>Key Challenges</h2>
+
+  <ul>
+    <li>
+      <strong>NAT traversal &mdash;</strong> Home routers will block incoming SIP/RTP.
+      Use a SIP proxy with STUN/TURN support (e.g. Asterisk behind a VPS, or a hosted
+      SIP provider that handles NAT). The Cardputer sends <code>rport</code> in the Via
+      header to hint to the server to use the observed source port.
+    </li>
+    <li>
+      <strong>Echo cancellation &mdash;</strong> The speaker and microphone are close
+      together. Without AEC (Acoustic Echo Cancellation), the far end hears themselves.
+      A basic 1-tap NLMS filter in C fits in RAM; full WebRTC AEC is too heavy.
+    </li>
+    <li>
+      <strong>Wi-Fi coexistence with audio DMA &mdash;</strong> Wi-Fi Tx/Rx can cause
+      brief CPU spikes that underrun the I2S DMA buffer. Use the longest feasible DMA
+      buffer (two frames, ~40 ms) to absorb this, and pin audio tasks to Core 1 while
+      the Wi-Fi stack runs on Core 0.
+    </li>
+    <li>
+      <strong>TLS for secure SIP &mdash;</strong> Many SIP providers now require TLS
+      (SIPS, port 5061). mbedTLS is included in ESP-IDF; SIPS requires one more task
+      and ~50 KB of heap for the TLS context.
+    </li>
+    <li>
+      <strong>DTMF &mdash;</strong> In-band DTMF (RFC 2833 / telephone-event RTP) is
+      easy to send with a lookup table. Generating proper tones at the right frequencies
+      (697/941/1209 Hz for &ldquo;1&rdquo;, etc.) takes ~10 lines of fixed-point math.
+    </li>
+  </ul>
+
+  <!-- ─── MEMORY BUDGET ──────────────────────────────────────────────── -->
+  <h2>Memory Budget (Estimate)</h2>
+
+  <table class="approach-table">
+    <thead>
+      <tr><th>Component</th><th>RAM (SRAM)</th><th>PSRAM</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>FreeRTOS + lwIP + Wi-Fi stack</td><td>~180 KB</td><td>&mdash;</td></tr>
+      <tr><td>SIP signalling task + buffers</td><td>~8 KB</td><td>&mdash;</td></tr>
+      <tr><td>I2S DMA buffers (Tx + Rx)</td><td>~4 KB</td><td>&mdash;</td></tr>
+      <tr><td>G.711 codec (static tables)</td><td>~1 KB</td><td>&mdash;</td></tr>
+      <tr><td>Jitter buffer (5 &times; 160 B frames)</td><td>&mdash;</td><td>1 KB</td></tr>
+      <tr><td>Audio ring buffers (1 s each)</td><td>&mdash;</td><td>~16 KB</td></tr>
+      <tr><td>Display framebuffer (240&times;135, RGB565)</td><td>&mdash;</td><td>~64 KB</td></tr>
+      <tr><td>TLS context (optional)</td><td>~50 KB</td><td>&mdash;</td></tr>
+      <tr><td><strong>Subtotal</strong></td><td><strong>~243&ndash;293 KB</strong></td><td><strong>~81 KB</strong></td></tr>
+      <tr><td><strong>Available</strong></td><td><strong>512 KB</strong></td><td><strong>8 MB</strong></td></tr>
+    </tbody>
+  </table>
+
+  <div class="tip">
+    <strong>Conclusion:</strong> The memory budget is comfortable for G.711. There is
+    even headroom to add G.722 or a simple echo canceller. Opus wideband would be tight
+    in SRAM but the large PSRAM gives room to allocate its codec state there.
+  </div>
+
+  <!-- ─── NEXT STEPS ─────────────────────────────────────────────────── -->
+  <h2>Suggested Next Steps</h2>
+
+  <ol>
+    <li>Set up a local Asterisk or FreeSWITCH SIP server for testing (Docker image takes 2 minutes).</li>
+    <li>Flash a basic ESP-IDF project that registers to the server &mdash; confirm in the Asterisk CLI.</li>
+    <li>Add the G.711 codec and I2S pipeline; make a loopback call from a softphone (Linphone, Zoiper).</li>
+    <li>Add the QWERTY dialler UI on the LCD.</li>
+    <li>If call quality is good, evaluate adding G.722 for HD voice.</li>
+    <li>If calls need to traverse NAT, point the Cardputer at a hosted SIP proxy with STUN.</li>
+  </ol>
+
+  <footer>
+    <p>stellanova.github.io &mdash; VoIP / Embedded research notes</p>
+  </footer>
+
+</div>
+</body>
+</html>
